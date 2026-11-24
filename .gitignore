@@ -1,0 +1,12 @@
+# Сборка
+build/
+*.zip
+*.exe
+
+# plink скачивается при сборке, в репозитории не хранится
+src/plink.exe
+
+# Мусор
+.DS_Store
+Thumbs.db
+*.log
