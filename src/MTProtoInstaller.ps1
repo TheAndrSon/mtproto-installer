@@ -14,9 +14,9 @@ param(
     [string]$User = 'root',
     [string]$Password = '',
     [string]$KeyFile = '',
-    [string]$Names = '',
-    [string]$Ports = '',
-    [string]$Snis = ''
+    [string[]]$Names = @(),
+    [string[]]$Ports = @(),
+    [string[]]$Snis = @()
 )
 
 Add-Type -AssemblyName System.Windows.Forms
@@ -520,15 +520,14 @@ if ($Cli) {
         switch ($Action) {
             'scan' { Invoke-Remote -ScriptText (Get-ScanScript) }
             'install' {
-                $n = @($Names -split ',').Count
-                $names = @($Names -split ',')
-                $ports = @($Ports -split ',' | ForEach-Object { [int]$_ })
-                $snis = @($Snis -split ',')
+                $names = @($Names | ForEach-Object { $_ -split '[,\s]+' } | Where-Object { $_ })
+                $ports = @($Ports | ForEach-Object { $_ -split '[,\s]+' } | Where-Object { $_ } | ForEach-Object { [int]$_ })
+                $snis = @($Snis | ForEach-Object { $_ -split '[,\s]+' } | Where-Object { $_ })
                 Invoke-Remote -ScriptText (New-InstallScript -InstanceNames $names -InstancePorts $ports -InstanceSnis $snis)
             }
             'uninstall' {
-                $names = @($Names -split ',')
-                $ports = @($Ports -split ',' | ForEach-Object { [int]$_ })
+                $names = @($Names | ForEach-Object { $_ -split '[,\s]+' } | Where-Object { $_ })
+                $ports = @($Ports | ForEach-Object { $_ -split '[,\s]+' } | Where-Object { $_ } | ForEach-Object { [int]$_ })
                 Invoke-Remote -ScriptText (New-UninstallScript -InstanceNames $names -InstancePorts $ports)
             }
         }
